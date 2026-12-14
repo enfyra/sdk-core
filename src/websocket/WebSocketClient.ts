@@ -36,8 +36,8 @@ export class WebSocketClient {
       maxReconnectAttempts: 5,
       reconnectInterval: 2_000,
       reconnectDelayMax: 30_000,
-      transports: ['polling'],
-      upgrade: false,
+      transports: ['polling', 'websocket'],
+      upgrade: true,
       ...config,
     };
   }

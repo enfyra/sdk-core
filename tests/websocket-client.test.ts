@@ -53,13 +53,32 @@ describe('WebSocketClient', () => {
       reconnectionAttempts: 5,
       reconnectionDelay: 2000,
       reconnectionDelayMax: 30000,
-      transports: ['polling'],
-      upgrade: false,
+      transports: ['polling', 'websocket'],
+      upgrade: true,
     });
     expect(mocks.socket.on).toHaveBeenCalledWith('connect', onConnect);
   });
 
-  it('allows callers to override the stable transport defaults', async () => {
+  it('allows callers to override transport options including polling-only or websocket-only', async () => {
+    const pollingClient = new WebSocketClient({
+      baseUrl: 'https://app.example',
+      gateway: 'chat',
+      transports: ['polling'],
+      upgrade: false,
+    });
+    await pollingClient.connect();
+    expect(mocks.io).toHaveBeenLastCalledWith('https://app.example/chat', {
+      path: '/socket.io',
+      auth: undefined,
+      withCredentials: true,
+      reconnection: true,
+      reconnectionAttempts: 5,
+      reconnectionDelay: 2000,
+      reconnectionDelayMax: 30000,
+      transports: ['polling'],
+      upgrade: false,
+    });
+
     const client = new WebSocketClient({
       baseUrl: 'https://app.example',
       gateway: 'chat',
@@ -72,7 +91,7 @@ describe('WebSocketClient', () => {
 
     await client.connect();
 
-    expect(mocks.io).toHaveBeenCalledWith('https://app.example/chat', {
+    expect(mocks.io).toHaveBeenLastCalledWith('https://app.example/chat', {
       path: '/socket.io',
       auth: undefined,
       withCredentials: true,
